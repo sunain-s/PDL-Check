@@ -4,7 +4,7 @@
 #include "lexer.h"
 
 //-------------------------------------------------------------------------------------------------
-// Expressions
+// Expression
 
 typedef enum{
     EXPR_IDENTIFIER,
@@ -29,18 +29,8 @@ struct Expression {
     };
 };
 
-Expression *ast_create_integer(int value);
-
-Expression *ast_create_identifier(const char *name);
-
-Expression *ast_create_binary(TokenType operator, Expression *left, Expression *right);
-
-void ast_destroy_expr(Expression *expr);
-
-void ast_print_expression(const Expression *expr);
-
 //-------------------------------------------------------------------------------------------------
-// Statements
+// Statement
 
 typedef enum {
     STMT_ASSIGN,
@@ -78,19 +68,5 @@ struct Statement {
         } Sequence;
     };
 };
-
-Statement *ast_create_assignment(Expression *target, Expression *value);
-
-Statement *ast_create_if(Expression *condition, Statement *then_branch, Statement *else_branch);
-
-Statement *ast_create_while(Expression *condition, Statement *body);
-
-Statement *ast_create_sequence(void);
-
-int ast_sequence_append(Statement *sequence, Statement *stmt);
-
-void ast_destroy_stmt(Statement *stmt);
-
-void ast_print_statement(const Statement *stmt);
 
 #endif
