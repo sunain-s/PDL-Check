@@ -21,7 +21,8 @@ TEST_TARGETS := $(TEST_SRCS:tests/%.c=$(TESTDIR)/%)
 SRCS := \
 	$(SRCDIR)/main.c \
 	$(SRCDIR)/lexer.c \
-	$(SRCDIR)/ast.c
+	$(SRCDIR)/ast_expr.c \
+	$(SRCDIR)/ast_stmt.c
 
 # Convert src/*.c -> bin/build/obj/*.o
 OBJS := $(SRCS:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
