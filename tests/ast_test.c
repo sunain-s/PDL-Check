@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 #include "ast_expr.h"
 #include "ast_stmt.h"
@@ -126,18 +127,60 @@ static void test_create_negative_integer() {
 }
 
 static void test_create_boundary_integers() {
-    Expression *min_expr = ast_create_integer(-__INT_MAX__);
+    Expression *min_expr = ast_create_integer(INT_MIN);
     ASSERT_TRUE(min_expr != NULL);
     ASSERT_INT(EXPR_INTEGER, min_expr->type);
-    ASSERT_INT(-__INT_MAX__, min_expr->integer_val);
+    ASSERT_INT(INT_MIN, min_expr->integer_val);
 
-    Expression *max_expr = ast_create_integer(__INT_MAX__);
+    Expression *max_expr = ast_create_integer(INT_MAX);
     ASSERT_TRUE(max_expr != NULL);
     ASSERT_INT(EXPR_INTEGER, max_expr->type);
-    ASSERT_INT(__INT_MAX__, max_expr->integer_val);
+    ASSERT_INT(INT_MAX, max_expr->integer_val);
 
     ast_destroy_expr(min_expr);
     ast_destroy_expr(max_expr);
+}
+
+//-------------------------------------------------------------------------------------------------
+// Binary Expr Tests
+
+static void test_create_binary_plus() {
+    Expression *left = ast_create_integer(1);
+    Expression *right = ast_create_integer(2);
+    Expression *expr = ast_create_binary(TOKEN_PLUS, left, right);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(EXPR_BINARY, expr->type);
+    ASSERT_INT(TOKEN_PLUS, expr->Binary.op);
+    ASSERT_TRUE(expr->Binary.left == left); // Test correct binary children as well
+    ASSERT_TRUE(expr->Binary.right == right);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_binary_minus() {
+    Expression *expr = ast_create_binary(TOKEN_MINUS, ast_create_integer(21), ast_create_integer(5));
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(TOKEN_MINUS, expr->Binary.op);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_binary_multiply() {
+    Expression *expr = ast_create_binary(TOKEN_STAR, ast_create_integer(3), ast_create_integer(13));
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(TOKEN_STAR, expr->Binary.op);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_binary_divide() {
+    Expression *expr = ast_create_binary(TOKEN_FSLASH, ast_create_integer(6), ast_create_integer(3));
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(TOKEN_FSLASH, expr->Binary.op);
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -159,7 +202,11 @@ static Test tests[] = {
     {"create integer", test_create_integer},
     {"create integer zero", test_create_integer_zero},
     {"create negative integer", test_create_negative_integer},
-    {"create boundary integers", test_create_boundary_integers}
+    {"create boundary integers", test_create_boundary_integers},
+    {"create binary plus", test_create_binary_plus},
+    {"create binary minus", test_create_binary_minus},
+    {"create binary multiply", test_create_binary_multiply},
+    {"create binary divide", test_create_binary_divide}
 };
 
 int main() {
