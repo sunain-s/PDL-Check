@@ -16,6 +16,7 @@ TARGET := $(BINDIR)/pdlcheck
 TESTDIR := $(BINDIR)/tests
 TEST_SRCS := $(wildcard tests/*_test.c)
 TEST_TARGETS := $(TEST_SRCS:tests/%.c=$(TESTDIR)/%)
+TEST_OBJS := $(OBJDIR)/lexer.o $(OBJDIR)/ast_expr.o $(OBJDIR)/ast_stmt.o
 
 # Source files
 SRCS := \
@@ -69,11 +70,11 @@ test: $(TEST_TARGETS)
 		./$$test || exit 1; \
 	done
 
-# Link test programs with the lexer, without the application's main function
-$(TESTDIR)/%: tests/%.c $(OBJDIR)/lexer.o
+# Link tests with shared implementation modules, without the application's main function
+$(TESTDIR)/%: tests/%.c $(TEST_OBJS)
 	@mkdir -p $(TESTDIR)
 	@echo "Building test $@"
-	@$(CC) $(CFLAGS) $(INCLUDES) $< $(OBJDIR)/lexer.o -o $@
+	@$(CC) $(CFLAGS) $(INCLUDES) $< $(TEST_OBJS) -o $@
 
 # Remove intermediate build files
 clean:

@@ -91,3 +91,35 @@ static void test_create_long_identifier() {
 
     ast_destroy_expr(expr);
 }
+
+//-------------------------------------------------------------------------------------------------
+// Test runner
+
+typedef void (*TestFunction)();
+
+typedef struct {
+    const char *name;
+    TestFunction function;
+} Test;
+
+static Test tests[] = {
+    {"create identifier", test_create_identifier},
+    {"create empty identifier", test_create_empty_identifier},
+    {"reject null identifier", test_create_null_identifier},
+    {"copy identifier ownership", test_create_identifier_ownership},
+    {"create long identifier", test_create_long_identifier}
+};
+
+int main() {
+    size_t test_count = sizeof(tests) / sizeof(tests[0]);
+    for (size_t i = 0; i < test_count; i++) {
+        int failures_before = tests_failed;
+        tests[i].function();
+
+        if (tests_failed == failures_before) {
+            printf("PASS: %s\n", tests[i].name);
+        }
+    }
+    printf("\n%d assertions, %d failed\n", tests_run, tests_failed);
+    return tests_failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}
