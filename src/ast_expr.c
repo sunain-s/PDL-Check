@@ -9,6 +9,7 @@
 //-------------------------------------------------------------------------------------------------
 // Intenal helpers
 
+// Safe strdup()
 static char *ast_strdup(const char *str) {
     if (str == NULL) {
         return NULL;
@@ -68,7 +69,7 @@ static void ast_print_expr(const Expression *expr, int depth) {
 }
 
 //-------------------------------------------------------------------------------------------------
-// Public functions
+// Create functions
 
 Expression *ast_create_integer(int value) {
     Expression *expr = malloc(sizeof(Expression));
