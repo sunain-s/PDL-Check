@@ -183,6 +183,63 @@ static void test_create_binary_divide() {
     ASSERT_INT(TOKEN_FSLASH, expr->Binary.op);
 }
 
+static void test_create_binary_comparison() {
+    TokenType operators[] = {TOKEN_EQ, TOKEN_NEQ, TOKEN_LT, TOKEN_GT, TOKEN_LTE, TOKEN_GTE};
+    size_t operators_length = sizeof(operators) / sizeof(operators[0]);
+    for (size_t i = 0; i < operators_length; i++) {
+        Expression *expr = ast_create_binary(operators[i], ast_create_integer(9), ast_create_integer(10));
+
+        ASSERT_TRUE(expr != NULL);
+        ASSERT_INT(operators[i], expr->Binary.op);
+
+        ast_destroy_expr(expr);
+    }
+}
+
+static void test_create_nested_binary() {
+    Expression *left = ast_create_binary(TOKEN_STAR, ast_create_integer(7), ast_create_integer(2));
+    Expression *right = ast_create_binary(TOKEN_MINUS, ast_create_integer(4), ast_create_integer(12));
+    Expression *expr = ast_create_binary(TOKEN_PLUS, left, right);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(EXPR_BINARY, expr->type);
+    ASSERT_INT(TOKEN_PLUS, expr->Binary.op);
+    ASSERT_INT(TOKEN_STAR, expr->Binary.left->Binary.op);
+    ASSERT_INT(TOKEN_MINUS, expr->Binary.right->Binary.op);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_binary_null_left() {
+    Expression *expr = ast_create_binary(TOKEN_PLUS, NULL, ast_create_integer(8));
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_TRUE(expr->Binary.left == NULL);
+    ASSERT_TRUE(expr->Binary.right != NULL);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_binary_null_right() {
+    Expression *expr = ast_create_binary(TOKEN_PLUS, ast_create_integer(8), NULL);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_TRUE(expr->Binary.left != NULL);
+    ASSERT_TRUE(expr->Binary.right == NULL);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_binary_null_children() {
+    Expression *expr = ast_create_binary(TOKEN_PLUS, NULL, NULL);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_TRUE(expr->Binary.left == NULL);
+    ASSERT_TRUE(expr->Binary.right == NULL);
+
+    ast_destroy_expr(expr);
+}
+
 //-------------------------------------------------------------------------------------------------
 // Test runner
 
@@ -206,7 +263,12 @@ static Test tests[] = {
     {"create binary plus", test_create_binary_plus},
     {"create binary minus", test_create_binary_minus},
     {"create binary multiply", test_create_binary_multiply},
-    {"create binary divide", test_create_binary_divide}
+    {"create binary divide", test_create_binary_divide},
+    {"create binary comparison", test_create_binary_comparison},
+    {"create nested binary", test_create_nested_binary},
+    {"create null left child binary", test_create_binary_null_left},
+    {"create null right child binary", test_create_binary_null_right},
+    {"create null children binary", test_create_binary_null_children}
 };
 
 int main() {
