@@ -3,9 +3,9 @@
 
 #include "ast.h"
 
-Expression *ast_create_integer(int value);
-
 Expression *ast_create_identifier(const char *name);
+
+Expression *ast_create_integer(int value);
 
 Expression *ast_create_binary(TokenType op, Expression *left, Expression *right);
 

@@ -93,6 +93,54 @@ static void test_create_long_identifier() {
 }
 
 //-------------------------------------------------------------------------------------------------
+// Integer Tests
+
+static void test_create_integer() {
+    Expression *expr = ast_create_integer(1);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(EXPR_INTEGER, expr->type);
+    ASSERT_INT(1, expr->integer_val);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_integer_zero() {
+    Expression *expr = ast_create_integer(0);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(EXPR_INTEGER, expr->type);
+    ASSERT_INT(0, expr->integer_val);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_negative_integer() {
+    Expression *expr = ast_create_integer(-1);
+
+    ASSERT_TRUE(expr != NULL);
+    ASSERT_INT(EXPR_INTEGER, expr->type);
+    ASSERT_INT(-1, expr->integer_val);
+
+    ast_destroy_expr(expr);
+}
+
+static void test_create_boundary_integers() {
+    Expression *min_expr = ast_create_integer(-__INT_MAX__);
+    ASSERT_TRUE(min_expr != NULL);
+    ASSERT_INT(EXPR_INTEGER, min_expr->type);
+    ASSERT_INT(-__INT_MAX__, min_expr->integer_val);
+
+    Expression *max_expr = ast_create_integer(__INT_MAX__);
+    ASSERT_TRUE(max_expr != NULL);
+    ASSERT_INT(EXPR_INTEGER, max_expr->type);
+    ASSERT_INT(__INT_MAX__, max_expr->integer_val);
+
+    ast_destroy_expr(min_expr);
+    ast_destroy_expr(max_expr);
+}
+
+//-------------------------------------------------------------------------------------------------
 // Test runner
 
 typedef void (*TestFunction)();
@@ -107,7 +155,11 @@ static Test tests[] = {
     {"create empty identifier", test_create_empty_identifier},
     {"reject null identifier", test_create_null_identifier},
     {"copy identifier ownership", test_create_identifier_ownership},
-    {"create long identifier", test_create_long_identifier}
+    {"create long identifier", test_create_long_identifier},
+    {"create integer", test_create_integer},
+    {"create integer zero", test_create_integer_zero},
+    {"create negative integer", test_create_negative_integer},
+    {"create boundary integers", test_create_boundary_integers}
 };
 
 int main() {

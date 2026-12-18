@@ -71,17 +71,6 @@ static void ast_print_expr(const Expression *expr, int depth) {
 //-------------------------------------------------------------------------------------------------
 // Create functions
 
-Expression *ast_create_integer(int value) {
-    Expression *expr = malloc(sizeof(Expression));
-    if (expr == NULL) {
-        return NULL;
-    }
-
-    expr->type = EXPR_INTEGER;
-    expr->integer_val = value;
-    return expr;
-}
-
 Expression *ast_create_identifier(const char *name) {
     if (name == NULL) {
         return NULL;
@@ -99,6 +88,17 @@ Expression *ast_create_identifier(const char *name) {
     }
 
     expr->type = EXPR_IDENTIFIER;
+    return expr;
+}
+
+Expression *ast_create_integer(int value) {
+    Expression *expr = malloc(sizeof(Expression));
+    if (expr == NULL) {
+        return NULL;
+    }
+
+    expr->type = EXPR_INTEGER;
+    expr->integer_val = value;
     return expr;
 }
 
