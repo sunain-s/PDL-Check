@@ -142,7 +142,7 @@ static void test_create_boundary_integers() {
 }
 
 //-------------------------------------------------------------------------------------------------
-// Binary Expr Tests
+// Binary Expression Tests
 
 static void test_create_binary_plus() {
     Expression *left = ast_create_integer(1);
@@ -238,6 +238,32 @@ static void test_create_binary_null_children() {
     ASSERT_TRUE(expr->Binary.right == NULL);
 
     ast_destroy_expr(expr);
+}
+
+//-------------------------------------------------------------------------------------------------
+// Assignment Statement Tests
+
+static void test_create_assignment() {
+    Expression *target = ast_create_identifier("x");
+    Expression *value = ast_create_integer(1);
+    Statement *stmt = ast_create_assignment(target, value);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(STMT_ASSIGN, stmt->type);
+    ASSERT_TRUE(stmt->Assign.target == target);
+    ASSERT_TRUE(stmt->Assign.value == value);
+
+    ast_destroy_stmt(stmt);
+}
+
+static void test_create_assignment_null_children() {
+    Statement *stmt = ast_create_assignment(NULL, NULL);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_TRUE(stmt->Assign.target == NULL);
+    ASSERT_TRUE(stmt->Assign.value == NULL);
+
+    ast_destroy_stmt(stmt);
 }
 
 //-------------------------------------------------------------------------------------------------
