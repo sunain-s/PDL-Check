@@ -267,6 +267,46 @@ static void test_create_assignment_null_children() {
 }
 
 //-------------------------------------------------------------------------------------------------
+// If Statement Tests
+
+static void test_create_if() {
+    Expression *condition = ast_create_identifier("x");
+    Statement *then_branch = ast_create_assignment(ast_create_identifier("y"), ast_create_integer(1));
+    Statement *else_branch = ast_create_assignment(ast_create_identifier("y"), ast_create_integer(100));
+    Statement *stmt = ast_create_if(condition, then_branch, else_branch);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(STMT_IF, stmt->type);
+    ASSERT_TRUE(stmt->If.condition == condition);
+    ASSERT_TRUE(stmt->If.then_branch == then_branch);
+    ASSERT_TRUE(stmt->If.else_branch == else_branch);
+
+    ast_destroy_stmt(stmt);
+}
+
+static void test_create_if_without_else() {
+    Statement *then_branch = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(1));
+    Statement *stmt = ast_create_if(ast_create_identifier("condition"), then_branch, NULL);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(STMT_IF, stmt->type);
+    ASSERT_TRUE(stmt->If.else_branch == NULL);
+
+    ast_destroy_stmt(stmt);
+}
+
+static void test_create_if_null_children() {
+    Statement *stmt = ast_create_if(NULL, NULL, NULL);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_TRUE(stmt->If.condition == NULL);
+    ASSERT_TRUE(stmt->If.then_branch == NULL);
+    ASSERT_TRUE(stmt->If.else_branch == NULL);
+
+    ast_destroy_stmt(stmt);
+}
+
+//-------------------------------------------------------------------------------------------------
 // Test runner
 
 typedef void (*TestFunction)();
