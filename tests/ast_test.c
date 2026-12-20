@@ -333,6 +333,124 @@ static void test_create_while_null_children() {
 }
 
 //-------------------------------------------------------------------------------------------------
+// Sequence Tests
+
+static void test_create_sequence() {
+    Statement *sequence = ast_create_sequence();
+
+    ASSERT_TRUE(sequence != NULL);
+    ASSERT_INT(STMT_SEQUENCE, sequence->type);
+    ASSERT_TRUE(sequence->Sequence.statements == NULL);
+    ASSERT_INT(0, sequence->Sequence.count);
+    ASSERT_INT(0, sequence->Sequence.capacity);
+
+    ast_destroy_stmt(sequence);
+}
+
+static void test_sequence_append() {
+    Statement *sequence = ast_create_sequence();
+    Statement *stmt = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(11));
+
+    ASSERT_TRUE(sequence != NULL);
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(0, sequence->Sequence.count);
+    ASSERT_INT(0, sequence->Sequence.capacity);
+    
+    ASSERT_INT(0, ast_sequence_append(sequence, stmt));
+    ASSERT_INT(1, sequence->Sequence.count);
+    ASSERT_INT(4, sequence->Sequence.capacity);
+    ASSERT_TRUE(sequence->Sequence.statements[0] == stmt);
+
+    ast_destroy_stmt(sequence);
+}
+
+static void test_sequence_append_multiple() {
+    Statement *sequence = ast_create_sequence();
+    ASSERT_TRUE(sequence != NULL);
+
+    for (int i = 0; i < 4; i++) {
+        Statement *stmt = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(i));
+        ASSERT_TRUE(stmt != NULL);
+        ASSERT_INT(0, ast_sequence_append(sequence, stmt));
+    }
+
+    ASSERT_INT(4, sequence->Sequence.count);
+    ASSERT_INT(4, sequence->Sequence.capacity);
+
+    ast_destroy_stmt(sequence);
+}
+
+static void test_sequence_capacity_growth(void) {
+    Statement *sequence = ast_create_sequence();
+    ASSERT_TRUE(sequence != NULL);
+
+    // 5 stmts to trigger first resize
+    for (int i = 0; i < 5; i++) {
+        Statement *stmt = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(i));
+        ASSERT_TRUE(stmt != NULL);
+        ASSERT_INT(0, ast_sequence_append(sequence, stmt));
+    }
+
+    ASSERT_INT(5, sequence->Sequence.count);
+    ASSERT_INT(8, sequence->Sequence.capacity);
+
+    ast_destroy_stmt(sequence);
+}
+
+static void test_sequence_multiple_capacity_growth() {
+    Statement *sequence = ast_create_sequence();
+    ASSERT_TRUE(sequence != NULL);
+
+    // Add 8 stmts to reach next capacity limit
+    for (int i = 0; i < 8; i++) {
+        Statement *stmt = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(i));
+        ASSERT_TRUE(stmt != NULL);
+        ASSERT_INT(0, ast_sequence_append(sequence, stmt));
+    }
+    ASSERT_INT(8, sequence->Sequence.count);
+    ASSERT_INT(8, sequence->Sequence.capacity);
+
+    // Stmt to trigger second resize
+    Statement *stmt = ast_create_assignment(ast_create_identifier("y"), ast_create_integer(99));
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(0, ast_sequence_append(sequence, stmt));
+    ASSERT_INT(9, sequence->Sequence.count);
+    ASSERT_INT(16, sequence->Sequence.capacity);
+
+    ast_destroy_stmt(sequence);
+}
+
+static void test_sequence_append_to_null_sequence() {
+    Statement *stmt = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(1));
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(-1, ast_sequence_append(NULL, stmt));
+
+    ast_destroy_stmt(stmt);
+}
+
+static void test_sequence_append_null_statement() {
+    Statement *sequence = ast_create_sequence();
+    
+    ASSERT_TRUE(sequence != NULL);
+    ASSERT_INT(-1, ast_sequence_append(sequence, NULL));
+
+    ast_destroy_stmt(sequence);
+}
+
+static void test_sequence_append_to_non_sequence() {
+    Statement *stmt = ast_create_assignment(NULL, NULL); // Valid empty stmt
+    Statement *child = ast_create_assignment(NULL, NULL); // Valid empty stmt
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_TRUE(child != NULL);
+    ASSERT_INT(-1, ast_sequence_append(stmt, child));
+
+    ast_destroy_stmt(stmt);
+    ast_destroy_stmt(child);
+}
+
+//-------------------------------------------------------------------------------------------------
 // Test runner
 
 typedef void (*TestFunction)();
