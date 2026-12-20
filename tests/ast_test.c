@@ -32,6 +32,17 @@ static int tests_failed = 0;
         } \
     } while (0)
 
+#define ASSERT_SIZE(expected, actual) \
+    do { \
+        tests_run++; \
+        if ((expected) != (actual)) { \
+            fprintf(stderr, "FAIL: %s:%d: Expected %zu, got %zu\n", \
+                __FILE__, __LINE__, (size_t)(expected), (size_t)(actual)); \
+            tests_failed++; \
+            return; \
+        } \
+    } while (0)
+
 #define ASSERT_STRING(expected, actual) \
     do { \
         tests_run++; \
@@ -343,8 +354,8 @@ static void test_create_sequence() {
     ASSERT_TRUE(sequence != NULL);
     ASSERT_INT(STMT_SEQUENCE, sequence->type);
     ASSERT_TRUE(sequence->Sequence.statements == NULL);
-    ASSERT_INT(0, sequence->Sequence.count);
-    ASSERT_INT(0, sequence->Sequence.capacity);
+    ASSERT_SIZE(0, sequence->Sequence.count);
+    ASSERT_SIZE(0, sequence->Sequence.capacity);
 
     ast_destroy_stmt(sequence);
 }
@@ -355,12 +366,12 @@ static void test_sequence_append() {
 
     ASSERT_TRUE(sequence != NULL);
     ASSERT_TRUE(stmt != NULL);
-    ASSERT_INT(0, sequence->Sequence.count);
-    ASSERT_INT(0, sequence->Sequence.capacity);
+    ASSERT_SIZE(0, sequence->Sequence.count);
+    ASSERT_SIZE(0, sequence->Sequence.capacity);
     
     ASSERT_INT(0, ast_sequence_append(sequence, stmt));
-    ASSERT_INT(1, sequence->Sequence.count);
-    ASSERT_INT(4, sequence->Sequence.capacity);
+    ASSERT_SIZE(1, sequence->Sequence.count);
+    ASSERT_SIZE(4, sequence->Sequence.capacity);
     ASSERT_TRUE(sequence->Sequence.statements[0] == stmt);
 
     ast_destroy_stmt(sequence);
@@ -376,8 +387,8 @@ static void test_sequence_append_multiple() {
         ASSERT_INT(0, ast_sequence_append(sequence, stmt));
     }
 
-    ASSERT_INT(4, sequence->Sequence.count);
-    ASSERT_INT(4, sequence->Sequence.capacity);
+    ASSERT_SIZE(4, sequence->Sequence.count);
+    ASSERT_SIZE(4, sequence->Sequence.capacity);
 
     ast_destroy_stmt(sequence);
 }
@@ -393,8 +404,8 @@ static void test_sequence_capacity_growth(void) {
         ASSERT_INT(0, ast_sequence_append(sequence, stmt));
     }
 
-    ASSERT_INT(5, sequence->Sequence.count);
-    ASSERT_INT(8, sequence->Sequence.capacity);
+    ASSERT_SIZE(5, sequence->Sequence.count);
+    ASSERT_SIZE(8, sequence->Sequence.capacity);
 
     ast_destroy_stmt(sequence);
 }
@@ -409,15 +420,15 @@ static void test_sequence_multiple_capacity_growth() {
         ASSERT_TRUE(stmt != NULL);
         ASSERT_INT(0, ast_sequence_append(sequence, stmt));
     }
-    ASSERT_INT(8, sequence->Sequence.count);
-    ASSERT_INT(8, sequence->Sequence.capacity);
+    ASSERT_SIZE(8, sequence->Sequence.count);
+    ASSERT_SIZE(8, sequence->Sequence.capacity);
 
     // Stmt to trigger second resize
     Statement *stmt = ast_create_assignment(ast_create_identifier("y"), ast_create_integer(99));
     ASSERT_TRUE(stmt != NULL);
     ASSERT_INT(0, ast_sequence_append(sequence, stmt));
-    ASSERT_INT(9, sequence->Sequence.count);
-    ASSERT_INT(16, sequence->Sequence.capacity);
+    ASSERT_SIZE(9, sequence->Sequence.count);
+    ASSERT_SIZE(16, sequence->Sequence.capacity);
 
     ast_destroy_stmt(sequence);
 }
