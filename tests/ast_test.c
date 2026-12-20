@@ -481,10 +481,12 @@ static Test tests[] = {
     {"reject null identifier", test_create_null_identifier},
     {"copy identifier ownership", test_create_identifier_ownership},
     {"create long identifier", test_create_long_identifier},
+
     {"create integer", test_create_integer},
     {"create integer zero", test_create_integer_zero},
     {"create negative integer", test_create_negative_integer},
     {"create boundary integers", test_create_boundary_integers},
+
     {"create binary plus", test_create_binary_plus},
     {"create binary minus", test_create_binary_minus},
     {"create binary multiply", test_create_binary_multiply},
@@ -493,7 +495,27 @@ static Test tests[] = {
     {"create nested binary", test_create_nested_binary},
     {"create null left child binary", test_create_binary_null_left},
     {"create null right child binary", test_create_binary_null_right},
-    {"create null children binary", test_create_binary_null_children}
+    {"create null children binary", test_create_binary_null_children},
+
+    {"create assignment", test_create_assignment},
+    {"create assignment with null children", test_create_assignment_null_children},
+    {"create if", test_create_if},
+    {"create if without else", test_create_if_without_else},
+    {"create if with null children", test_create_if_null_children},
+    {"create while", test_create_while},
+    {"create while with null children", test_create_while_null_children},
+
+    {"create sequence", test_create_sequence},
+    {"append to sequence", test_sequence_append},
+    {"append multiple statements to sequence", test_sequence_append_multiple},
+    {"grow sequence capacity", test_sequence_capacity_growth},
+    {"grow sequence capacity multiple times", test_sequence_multiple_capacity_growth},
+    {"reject null sequence", test_sequence_append_to_null_sequence},
+    {"reject null statement", test_sequence_append_null_statement},
+    {"reject append to non-sequence", test_sequence_append_to_non_sequence},
+
+    {"destroy null expression", test_destroy_null_expression},
+    {"destroy null statement", test_destroy_null_statement}
 };
 
 int main() {
