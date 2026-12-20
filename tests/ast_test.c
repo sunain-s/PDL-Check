@@ -307,6 +307,32 @@ static void test_create_if_null_children() {
 }
 
 //-------------------------------------------------------------------------------------------------
+// While Statement Tests
+
+static void test_create_while() {
+    Expression *condition = ast_create_identifier("condition");
+    Statement *body = ast_create_assignment(ast_create_identifier("x"), ast_create_integer(10));
+    Statement *stmt = ast_create_while(condition, body);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_INT(STMT_WHILE, stmt->type);
+    ASSERT_TRUE(stmt->While.condition == condition);
+    ASSERT_TRUE(stmt->While.body == body);
+
+    ast_destroy_stmt(stmt);
+}
+
+static void test_create_while_null_children() {
+    Statement *stmt = ast_create_while(NULL, NULL);
+
+    ASSERT_TRUE(stmt != NULL);
+    ASSERT_TRUE(stmt->While.condition == NULL);
+    ASSERT_TRUE(stmt->While.body == NULL);
+
+    ast_destroy_stmt(stmt);
+}
+
+//-------------------------------------------------------------------------------------------------
 // Test runner
 
 typedef void (*TestFunction)();
