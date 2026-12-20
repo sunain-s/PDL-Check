@@ -181,6 +181,8 @@ static void test_create_binary_divide() {
 
     ASSERT_TRUE(expr != NULL);
     ASSERT_INT(TOKEN_FSLASH, expr->Binary.op);
+
+    ast_destroy_expr(expr);
 }
 
 static void test_create_binary_comparison() {
@@ -448,6 +450,19 @@ static void test_sequence_append_to_non_sequence() {
 
     ast_destroy_stmt(stmt);
     ast_destroy_stmt(child);
+}
+
+//-------------------------------------------------------------------------------------------------
+// Destructor NULL Tests
+// Only explicitly test the NULL edge case, as all standard destruction occurs in the above tests
+// Rely on compiler flags for memory leakage detection -- USE THE MAKEFILE TO RUN TESTS
+
+static void test_destroy_null_expression() {
+    ast_destroy_expr(NULL);
+}
+
+static void test_destroy_null_statement() {
+    ast_destroy_stmt(NULL);
 }
 
 //-------------------------------------------------------------------------------------------------
