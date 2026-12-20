@@ -1,11 +1,15 @@
 # PDL-Check Makefile
 
+#-------------------------------------------------------------------------------------------------
 # Compiler and flags
+
 CC ?= gcc
 CFLAGS ?= -std=c11 -Wall -Wextra -O2
 INCLUDES := -Iinclude
 
-# Sanitiser configuration: TESTS ONLY (POSIX)
+#-------------------------------------------------------------------------------------------------
+# Sanitiser configuration: TESTS ONLY
+
 SANITIZE ?= 1
 
 # Disable sanitisers on native Windows and Cygwin
@@ -21,43 +25,47 @@ else
     SANITIZER_FLAGS :=
 endif
 
+#-------------------------------------------------------------------------------------------------
 # Paths and targets
+
 SRCDIR := src
 BINDIR := bin
 BUILDDIR := $(BINDIR)/build
 OBJDIR := $(BUILDDIR)/obj
 DEPDIR := $(BUILDDIR)/dep
-
-# Sanitizer-instrumented test objs
 TEST_OBJDIR := $(BUILDDIR)/test_obj
 TEST_DEPDIR := $(BUILDDIR)/test_dep
-
 TARGET := $(BINDIR)/pdlcheck
 TESTDIR := $(BINDIR)/tests
 TEST_SRCS := $(wildcard tests/*_test.c)
 TEST_TARGETS := $(TEST_SRCS:tests/%.c=$(TESTDIR)/%)
 
-# Source files
+#-------------------------------------------------------------------------------------------------
+# Source and object files
+
 SRCS := \
 	$(SRCDIR)/main.c \
 	$(SRCDIR)/lexer.c \
 	$(SRCDIR)/ast_expr.c \
 	$(SRCDIR)/ast_stmt.c
 
-# Test object files
+# Application object files
+OBJS := $(SRCS:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
+
+# Application dependency files
+DEPS := $(SRCS:$(SRCDIR)/%.c=$(DEPDIR)/%.d)
+
+# Shared test object files
 TEST_OBJS := \
 	$(TEST_OBJDIR)/lexer.o \
 	$(TEST_OBJDIR)/ast_expr.o \
 	$(TEST_OBJDIR)/ast_stmt.o
 
-# Convert src/*.c -> bin/build/obj/*.o
-OBJS := $(SRCS:$(SRCDIR)/%.c=$(OBJDIR)/%.o)
-
-# Convert src/*.c -> bin/build/dep/*.d
-DEPS := $(SRCS:$(SRCDIR)/%.c=$(DEPDIR)/%.d)
-
 # Test dependency files
 TEST_DEPS := $(TEST_OBJS:$(TEST_OBJDIR)/%.o=$(TEST_DEPDIR)/%.d)
+
+#-------------------------------------------------------------------------------------------------
+# Application and targets
 
 .PHONY: all build run test clean distclean rebuild
 
@@ -67,7 +75,7 @@ all: $(TARGET)
 # Explicit build target
 build: $(TARGET)
 
-# Link
+# Link 
 $(TARGET): $(OBJS)
 	@mkdir -p $(BINDIR)
 	@echo "Linking PDL-Check"
@@ -83,13 +91,19 @@ $(OBJDIR)/%.o: $(SRCDIR)/%.c
 		-MF $(DEPDIR)/$*.d \
 		-c $< -o $@
 
-# Include generated dependency files
+# Include generated dependencies
 -include $(DEPS)
+
+#-------------------------------------------------------------------------------------------------
+# Execution
 
 # Run
 run: $(TARGET)
 	@echo "Running PDL-Check"
 	@./$(TARGET)
+
+#-------------------------------------------------------------------------------------------------
+# Testing
 
 # Compile shared implementation modules for tests
 $(TEST_OBJDIR)/%.o: $(SRCDIR)/%.c
@@ -103,6 +117,12 @@ $(TEST_OBJDIR)/%.o: $(SRCDIR)/%.c
 # Include test dependencies
 -include $(TEST_DEPS)
 
+# Link tests against shared implementation modules
+$(TESTDIR)/%: tests/%.c $(TEST_OBJS)
+	@mkdir -p $(TESTDIR)
+	@echo "Building test $@"
+	@$(CC) $(CFLAGS) $(SANITIZER_FLAGS) $(INCLUDES) $< $(TEST_OBJS) -o $@
+
 # Build and run test programs
 test: $(TEST_TARGETS)
 	@for test in $(TEST_TARGETS); do \
@@ -114,11 +134,8 @@ test: $(TEST_TARGETS)
 		fi; \
 	done
 
-# Link tests against shared implementation modules
-$(TESTDIR)/%: tests/%.c $(TEST_OBJS)
-	@mkdir -p $(TESTDIR)
-	@echo "Building test $@"
-	@$(CC) $(CFLAGS) $(SANITIZER_FLAGS) $(INCLUDES) $< $(TEST_OBJS) -o $@
+#-------------------------------------------------------------------------------------------------
+# Cleanup
 
 # Remove intermediate build files
 clean:
